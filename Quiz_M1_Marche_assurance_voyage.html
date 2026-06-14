@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz M1 — Le marché de l'assurance voyage</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #1a1a1a;
+  }
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: #fff;
+    padding: 28px 32px;
+  }
+  .chapter-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+  .header .accroche { font-size: 14px; opacity: 0.92; font-style: italic; margin-bottom: 4px; }
+  .header .meta { font-size: 12px; opacity: 0.75; }
+  .body { padding: 32px; }
+
+  /* IDENTITÉ */
+  .identity-screen { text-align: center; padding: 20px 0; }
+  .identity-screen h2 { font-size: 20px; margin-bottom: 8px; color: #1e3c72; }
+  .identity-screen p { color: #555; margin-bottom: 28px; font-size: 14px; }
+  .identity-screen .info-rules {
+    background: #fff3cd;
+    border-left: 4px solid #f39c12;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 0 auto 24px;
+    max-width: 540px;
+    text-align: left;
+    font-size: 13px;
+    color: #856404;
+    line-height: 1.6;
+  }
+  .info-rules strong { display: block; margin-bottom: 4px; font-size: 13px; }
+  .form-group {
+    margin-bottom: 18px;
+    text-align: left;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: #2a5298;
+  }
+
+  /* QUIZ */
+  .quiz-intro {
+    background: #eaf2f8;
+    border-left: 4px solid #1e4d7b;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #1e3c72;
+    line-height: 1.5;
+  }
+  .stagiaire-banner {
+    background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .stagiaire-banner strong { font-weight: 600; }
+
+  .question-block {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .question-block.answered {
+    border-color: #2a5298;
+  }
+  .question-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .question-number {
+    background: #1e3c72;
+    color: #fff;
+    min-width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .question-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1a1a1a;
+    line-height: 1.5;
+    padding-top: 4px;
+  }
+  .answer-options {
+    display: flex;
+    gap: 12px;
+    margin-left: 44px;
+  }
+  .answer-btn {
+    flex: 1;
+    padding: 12px 20px;
+    border: 2px solid #e2e8f0;
+    background: #fff;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #555;
+  }
+  .answer-btn:hover {
+    border-color: #2a5298;
+    color: #2a5298;
+  }
+  .answer-btn.selected {
+    background: #2a5298;
+    color: #fff;
+    border-color: #2a5298;
+  }
+  .answer-btn.vrai.selected { background: #16a34a; border-color: #16a34a; }
+  .answer-btn.faux.selected { background: #dc2626; border-color: #dc2626; }
+
+  /* RESULTATS */
+  .score-block {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: #fff;
+    padding: 28px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .score-block .score-label {
+    font-size: 13px;
+    opacity: 0.85;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .score-block .score-value {
+    font-size: 48px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .score-block .score-comment {
+    font-size: 14px;
+    opacity: 0.9;
+    font-style: italic;
+  }
+
+  .corriges-block { margin-bottom: 24px; }
+  .corriges-block h3 {
+    color: #1e3c72;
+    margin-bottom: 12px;
+    font-size: 17px;
+  }
+  .correction-item {
+    background: #f8fafc;
+    border-left: 4px solid #cbd5e1;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .correction-item.correct { border-left-color: #16a34a; }
+  .correction-item.wrong { border-left-color: #dc2626; }
+  .correction-item .head {
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .correction-item .head .q-num { color: #1e3c72; }
+  .correction-item .head .status {
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+  }
+  .correction-item.correct .status { background: #d1fae5; color: #065f46; }
+  .correction-item.wrong .status { background: #fee2e2; color: #991b1b; }
+  .correction-item .reponse {
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 4px;
+  }
+  .correction-item .reponse strong { color: #1e3c72; }
+  .correction-item .explication {
+    color: #444;
+    margin-top: 4px;
+  }
+
+  /* BOUTONS */
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    padding: 14px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: #fff;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(30,60,114,0.3); }
+  .btn-primary:disabled {
+    background: #cbd5e1;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .btn-secondary {
+    background: #fff;
+    color: #2a5298;
+    border: 2px solid #2a5298;
+  }
+  .btn-secondary:hover { background: #eaf2f8; }
+  .pdf-note {
+    background: #fff3cd;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    .header { padding: 20px; }
+    .header h1 { font-size: 20px; }
+    .body { padding: 20px; }
+    .answer-options { flex-direction: column; margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="chapter-tag">M1 · Marché & cadre</div>
+    <h1>Le marché de l'assurance voyage</h1>
+    <p class="accroche">Acteurs, cadre légal et vocabulaire essentiel</p>
+    <p class="meta">Quiz Vrai/Faux — Validez vos acquis du Module 1</p>
+  </div>
+
+  <div class="body">
+
+    <!-- ÉCRAN IDENTITÉ -->
+    <div id="screen-identity" class="identity-screen">
+      <h2>Avant de commencer</h2>
+      <p>Renseignez votre identité pour personnaliser votre attestation.</p>
+      <div class="info-rules">
+        <strong>Comment fonctionne ce quiz</strong>
+        Vous répondez à 6 questions Vrai/Faux. Une fois validé, vous pourrez télécharger votre attestation PDF (une seule fois). Les corrigés détaillés s'affichent après la génération du PDF. Vous pouvez ensuite refaire le quiz autant de fois que souhaité, mais le PDF ne peut être généré qu'une seule fois par session.
+      </div>
+      <div class="form-group">
+        <label for="prenom">Prénom</label>
+        <input type="text" id="prenom" placeholder="Ex. : Marie" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label for="nom">Nom</label>
+        <input type="text" id="nom" placeholder="Ex. : Dupont" autocomplete="off">
+      </div>
+      <div class="actions">
+        <button id="btn-start" class="btn btn-primary">Commencer le quiz</button>
+      </div>
+    </div>
+
+    <!-- ÉCRAN QUIZ -->
+    <div id="screen-quiz" class="hidden">
+      <div class="stagiaire-banner">
+        <span>Stagiaire : <strong id="banner-name"></strong></span>
+        <span id="banner-progress">0 / 6 réponses</span>
+      </div>
+      <div class="quiz-intro">
+        Pour chaque affirmation, indiquez si elle est <strong>VRAIE</strong> ou <strong>FAUSSE</strong>. Vous pouvez modifier vos réponses jusqu'à la validation finale.
+      </div>
+      <div id="questions-container"></div>
+      <div class="actions">
+        <button id="btn-validate" class="btn btn-primary" disabled>Valider mes réponses</button>
+      </div>
+    </div>
+
+    <!-- ÉCRAN RÉSULTATS -->
+    <div id="screen-results" class="hidden">
+      <div class="stagiaire-banner">
+        <span>Stagiaire : <strong id="banner-name-2"></strong></span>
+        <span id="banner-date"></span>
+      </div>
+      <div class="score-block">
+        <div class="score-label">Votre score</div>
+        <div class="score-value"><span id="score-num">0</span> / 6</div>
+        <div class="score-comment" id="score-comment"></div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-pdf" class="btn btn-primary">Télécharger l'attestation PDF</button>
+        <button id="btn-restart" class="btn btn-secondary">Refaire le quiz</button>
+      </div>
+      <div id="pdf-note" class="pdf-note hidden">
+        Le PDF a été généré. Les corrigés détaillés sont désormais affichés ci-dessous. Vous pouvez refaire le quiz, mais le PDF ne peut être généré qu'une seule fois par session.
+      </div>
+
+      <div id="corriges" class="corriges-block hidden" style="margin-top:24px;">
+        <h3>Corrigés détaillés</h3>
+        <div id="corriges-list"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ===========================================================
+// DONNÉES DU QUIZ — Module 1 : Marché & cadre
+// ===========================================================
+const QUESTIONS = [
+  {
+    n: 1,
+    q: "L'assurance et l'assistance, c'est la même chose.",
+    bonne: "FAUX",
+    expl: "L'assurance indemnise un préjudice ; l'assistance organise une prestation en nature."
+  },
+  {
+    n: 2,
+    q: "L'Assurance Maladie rembourse intégralement les frais médicaux à l'étranger.",
+    bonne: "FAUX",
+    expl: "Seulement partiellement et dans certains pays (UE/EEE/Suisse avec la carte européenne d'assurance maladie)."
+  },
+  {
+    n: 3,
+    q: "Le souscripteur et l'assuré sont toujours la même personne.",
+    bonne: "FAUX",
+    expl: "Ex : une entreprise (souscripteur) assure ses salariés en déplacement (assurés)."
+  },
+  {
+    n: 4,
+    q: "La prescription en assurance est de 2 ans à compter du fait générateur.",
+    bonne: "VRAI",
+    expl: "Article L.114-1 du Code des assurances."
+  },
+  {
+    n: 5,
+    q: "La carte bancaire premium remplace toujours une assurance voyage.",
+    bonne: "FAUX",
+    expl: "Plafonds souvent insuffisants, conditions restrictives, voyage limité à 90 jours dans la majorité des cas."
+  },
+  {
+    n: 6,
+    q: "L'assureur est contrôlé par l'ACPR.",
+    bonne: "VRAI",
+    expl: "L'Autorité de Contrôle Prudentiel et de Résolution supervise les organismes d'assurance."
+  }
+];
+
+// ===========================================================
+// ÉTAT
+// ===========================================================
+const state = {
+  prenom: "",
+  nom: "",
+  reponses: {},      // { 1: "VRAI", 2: "FAUX", ... }
+  pdfGenere: false   // verrou de session
+};
+
+// ===========================================================
+// ÉCRAN IDENTITÉ
+// ===========================================================
+document.getElementById('btn-start').addEventListener('click', () => {
+  const prenom = document.getElementById('prenom').value.trim();
+  const nom = document.getElementById('nom').value.trim();
+  if (!prenom || !nom) {
+    alert("Merci de renseigner votre prénom et votre nom.");
+    return;
+  }
+  state.prenom = prenom;
+  state.nom = nom;
+  document.getElementById('banner-name').textContent = prenom + " " + nom;
+  document.getElementById('banner-name-2').textContent = prenom + " " + nom;
+  renderQuestions();
+  document.getElementById('screen-identity').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+});
+
+// ===========================================================
+// ÉCRAN QUIZ
+// ===========================================================
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  QUESTIONS.forEach(item => {
+    const block = document.createElement('div');
+    block.className = 'question-block';
+    block.dataset.qn = item.n;
+    block.innerHTML = `
+      <div class="question-header">
+        <div class="question-number">Q${item.n}</div>
+        <div class="question-text">${item.q}</div>
+      </div>
+      <div class="answer-options">
+        <button class="answer-btn vrai" data-qn="${item.n}" data-val="VRAI">VRAI</button>
+        <button class="answer-btn faux" data-qn="${item.n}" data-val="FAUX">FAUX</button>
+      </div>
+    `;
+    container.appendChild(block);
+  });
+  // bind clics
+  container.querySelectorAll('.answer-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const qn = parseInt(btn.dataset.qn);
+      const val = btn.dataset.val;
+      state.reponses[qn] = val;
+      // visuel
+      const block = btn.closest('.question-block');
+      block.querySelectorAll('.answer-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      block.classList.add('answered');
+      updateProgress();
+    });
+  });
+}
+
+function updateProgress() {
+  const count = Object.keys(state.reponses).length;
+  document.getElementById('banner-progress').textContent = count + " / " + QUESTIONS.length + " réponses";
+  document.getElementById('btn-validate').disabled = (count < QUESTIONS.length);
+}
+
+// ===========================================================
+// VALIDATION
+// ===========================================================
+document.getElementById('btn-validate').addEventListener('click', () => {
+  showResults();
+});
+
+function calcScore() {
+  let s = 0;
+  QUESTIONS.forEach(q => {
+    if (state.reponses[q.n] === q.bonne) s++;
+  });
+  return s;
+}
+
+function showResults() {
+  const score = calcScore();
+  document.getElementById('score-num').textContent = score;
+
+  let comment;
+  if (score === QUESTIONS.length) comment = "Excellent — toutes les notions sont maîtrisées.";
+  else if (score >= 5) comment = "Très bon résultat — quelques nuances à revoir.";
+  else if (score >= 4) comment = "Bon niveau — certaines notions clés à consolider.";
+  else if (score >= 3) comment = "À approfondir — relisez le Module 1 du livret apprenant.";
+  else comment = "Reprise nécessaire — la lecture du Module 1 est recommandée avant nouvelle tentative.";
+  document.getElementById('score-comment').textContent = comment;
+
+  // date du jour
+  const today = new Date();
+  const dateFr = today.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+  document.getElementById('banner-date').textContent = "Le " + dateFr;
+
+  // basculer écran
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-results').classList.remove('hidden');
+
+  // si le PDF a déjà été généré dans cette session, le bouton reste désactivé
+  // et les corrigés sont à nouveau affichés
+  if (state.pdfGenere) {
+    const btn = document.getElementById('btn-pdf');
+    btn.disabled = true;
+    btn.textContent = "Attestation PDF déjà téléchargée";
+    document.getElementById('pdf-note').classList.remove('hidden');
+    renderCorriges();
+    document.getElementById('corriges').classList.remove('hidden');
+  } else {
+    document.getElementById('pdf-note').classList.add('hidden');
+    document.getElementById('corriges').classList.add('hidden');
+  }
+}
+
+function renderCorriges() {
+  const list = document.getElementById('corriges-list');
+  list.innerHTML = '';
+  QUESTIONS.forEach(q => {
+    const r = state.reponses[q.n];
+    const ok = (r === q.bonne);
+    const div = document.createElement('div');
+    div.className = 'correction-item ' + (ok ? 'correct' : 'wrong');
+    div.innerHTML = `
+      <div class="head">
+        <span class="q-num">Q${q.n} — ${q.q}</span>
+        <span class="status">${ok ? 'Correct' : 'À revoir'}</span>
+      </div>
+      <div class="reponse">Votre réponse : <strong>${r}</strong> &nbsp;|&nbsp; Bonne réponse : <strong>${q.bonne}</strong></div>
+      <div class="explication">${q.expl}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ===========================================================
+// REFAIRE LE QUIZ
+// ===========================================================
+document.getElementById('btn-restart').addEventListener('click', () => {
+  state.reponses = {};
+  // ré-afficher l'écran quiz vierge
+  renderQuestions();
+  updateProgress();
+  document.getElementById('screen-results').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  // masquer corrigés (le verrou PDF reste actif s'il l'était déjà)
+  document.getElementById('corriges').classList.add('hidden');
+});
+
+// ===========================================================
+// GÉNÉRATION PDF
+// ===========================================================
+document.getElementById('btn-pdf').addEventListener('click', () => {
+  if (state.pdfGenere) return;
+  generatePdf();
+});
+
+function generatePdf() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const score = calcScore();
+  const today = new Date();
+  const dateFr = today.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+  const dateIso = today.toISOString().split('T')[0];
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 18;
+
+  // === En-tête bandeau bleu ===
+  doc.setFillColor(30, 60, 114);
+  doc.rect(0, 0, pageW, 38, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.text("M1 · MARCHÉ & CADRE", margin, 13);
+  doc.setFontSize(18);
+  doc.text("Attestation de quiz", margin, 22);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.text("Le marché de l'assurance voyage — Vrai / Faux", margin, 30);
+  doc.setFontSize(9);
+  doc.text("Acteurs, cadre légal et vocabulaire essentiel", margin, 35);
+
+  // === Bloc identité ===
+  doc.setTextColor(30, 60, 114);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text("Stagiaire :", margin, 50);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(30, 30, 30);
+  doc.text(state.prenom + " " + state.nom, margin + 24, 50);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(30, 60, 114);
+  doc.text("Date :", margin, 57);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(30, 30, 30);
+  doc.text(dateFr, margin + 24, 57);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(30, 60, 114);
+  doc.text("Module :", margin, 64);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(30, 30, 30);
+  doc.text("Formation Assurance Voyage — Module 1", margin + 24, 64);
+
+  // === Bloc score ===
+  doc.setFillColor(234, 242, 248);
+  doc.roundedRect(margin, 72, pageW - 2 * margin, 24, 3, 3, 'F');
+  doc.setTextColor(30, 60, 114);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.text("Score obtenu", margin + 5, 81);
+  doc.setFontSize(22);
+  doc.text(score + " / " + QUESTIONS.length, pageW - margin - 28, 87);
+
+  // commentaire
+  let comment;
+  if (score === QUESTIONS.length) comment = "Excellent — toutes les notions sont maîtrisées.";
+  else if (score >= 5) comment = "Très bon résultat — quelques nuances à revoir.";
+  else if (score >= 4) comment = "Bon niveau — certaines notions clés à consolider.";
+  else if (score >= 3) comment = "À approfondir — relire le Module 1 recommandé.";
+  else comment = "Reprise nécessaire — relecture du Module 1 avant nouvelle tentative.";
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(10);
+  doc.setTextColor(60, 60, 60);
+  doc.text(comment, margin + 5, 92);
+
+  // === Détail par question ===
+  doc.setTextColor(30, 60, 114);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.text("Détail des réponses", margin, 110);
+
+  let y = 118;
+  QUESTIONS.forEach(q => {
+    const r = state.reponses[q.n];
+    const ok = (r === q.bonne);
+
+    // saut de page si nécessaire
+    if (y > pageH - 40) {
+      doc.addPage();
+      y = 20;
+    }
+
+    // pastille de couleur
+    if (ok) doc.setFillColor(22, 163, 74);
+    else doc.setFillColor(220, 38, 38);
+    doc.circle(margin + 3, y - 1, 2.5, 'F');
+
+    // numéro question
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(30, 60, 114);
+    doc.text("Q" + q.n, margin + 8, y);
+
+    // énoncé
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(30, 30, 30);
+    const lines = doc.splitTextToSize(q.q, pageW - 2 * margin - 14);
+    doc.text(lines, margin + 16, y);
+    y += lines.length * 4.5 + 1;
+
+    // ligne réponses
+    doc.setFontSize(9);
+    doc.setTextColor(80, 80, 80);
+    const txtRep = "Votre réponse : " + r + "    |    Bonne réponse : " + q.bonne + "    |    " + (ok ? "Correct" : "À revoir");
+    doc.text(txtRep, margin + 16, y);
+    y += 5;
+
+    // explication
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'italic');
+    doc.setTextColor(60, 60, 60);
+    const explLines = doc.splitTextToSize("→ " + q.expl, pageW - 2 * margin - 14);
+    doc.text(explLines, margin + 16, y);
+    y += explLines.length * 4 + 6;
+
+    // séparateur
+    doc.setDrawColor(220, 220, 220);
+    doc.line(margin + 8, y - 3, pageW - margin, y - 3);
+  });
+
+  // === Pied de page ===
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(120, 120, 120);
+    doc.text("Quiz M1 · Le marché de l'assurance voyage · " + state.prenom + " " + state.nom + " · " + dateFr,
+      margin, pageH - 8);
+    doc.text("Page " + i + " / " + totalPages, pageW - margin, pageH - 8, { align: 'right' });
+  }
+
+  // sauvegarde
+  const safeNom = state.nom.toUpperCase().replace(/[^A-Z]/g, '');
+  const safePrenom = state.prenom.charAt(0).toUpperCase() + state.prenom.slice(1).toLowerCase().replace(/[^a-z]/gi, '');
+  const filename = "Quiz_M1_Marche_assurance_voyage_" + safeNom + "_" + safePrenom + "_" + dateIso + ".pdf";
+  doc.save(filename);
+
+  // activation du verrou + affichage des corrigés
+  state.pdfGenere = true;
+  const btn = document.getElementById('btn-pdf');
+  btn.disabled = true;
+  btn.textContent = "Attestation PDF déjà téléchargée";
+  document.getElementById('pdf-note').classList.remove('hidden');
+  renderCorriges();
+  document.getElementById('corriges').classList.remove('hidden');
+}
+
+</script>
+</body>
+</html>
